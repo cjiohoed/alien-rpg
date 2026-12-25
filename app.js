@@ -2,7 +2,7 @@
   "use strict";
 
   const APP_ID = "AlienRPG";
-  const APP_VERSION = "1.2.1";
+  const APP_VERSION = "1.2.2";
   const SCHEMA_VERSION = 1;
   const STORAGE_KEY = "alienRpg.characterSheet";
   const INITIAL_WEAPON_ROWS = 5;
@@ -102,8 +102,10 @@
   const portraitCellEl = document.getElementById("portrait-cell");
   const portraitImageEl = document.getElementById("portrait-image");
   const portraitChooseEl = document.getElementById("portrait-choose");
+  const portraitCameraEl = document.getElementById("portrait-camera");
   const portraitRemoveEl = document.getElementById("portrait-remove");
   const portraitFileEl = document.getElementById("portrait-file");
+  const portraitCameraFileEl = document.getElementById("portrait-camera-file");
   const portraitStatusEl = document.getElementById("portrait-status");
   const cropDialogEl = document.getElementById("crop-dialog");
   const cropImageEl = document.getElementById("crop-image");
@@ -366,7 +368,7 @@
     if (raw.app !== APP_ID) throw new Error("Это не файл листа AlienRPG.");
     if (!Number.isInteger(raw.schemaVersion)) throw new Error("В файле отсутствует номер версии структуры данных.");
     if (raw.schemaVersion > SCHEMA_VERSION) {
-      throw new Error("Данные созданы более новой версией приложения и не могут быть открыты в AlienRPG v1.2.1.");
+      throw new Error("Данные созданы более новой версией приложения и не могут быть открыты в AlienRPG v1.2.2.");
     }
     if (raw.schemaVersion !== SCHEMA_VERSION) {
       throw new Error("Неподдерживаемая версия структуры данных.");
@@ -773,6 +775,12 @@
     portraitFileEl.click();
   }
 
+  function handlePortraitCameraClick() {
+    if (!portraitCameraFileEl) return;
+    portraitCameraFileEl.value = "";
+    portraitCameraFileEl.click();
+  }
+
   async function handlePortraitFileChange(event) {
     const input = event.currentTarget;
     const file = input.files && input.files[0];
@@ -795,8 +803,10 @@
     }
 
     const objectUrl = URL.createObjectURL(file);
-    portraitChooseEl.disabled = true;
-    portraitChooseEl.setAttribute("aria-busy", "true");
+    [portraitChooseEl, portraitCameraEl].forEach(function (button) {
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+    });
     portraitStatusEl.textContent = "Подготовка изображения…";
     let opened = false;
     try {
@@ -831,8 +841,10 @@
         "Браузер не смог прочитать выбранный файл как изображение. Подойдут JPG, PNG или WebP. Текущий портрет не изменён."
       );
     } finally {
-      portraitChooseEl.disabled = false;
-      portraitChooseEl.removeAttribute("aria-busy");
+      [portraitChooseEl, portraitCameraEl].forEach(function (button) {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+      });
       if (!opened) renderAvatar();
     }
   }
@@ -1013,8 +1025,10 @@
     cropImageEl.removeAttribute("src");
     cropImageEl.removeAttribute("style");
     cropStageEl.classList.remove("is-dragging");
-    portraitChooseEl.disabled = false;
-    portraitChooseEl.removeAttribute("aria-busy");
+    [portraitChooseEl, portraitCameraEl].forEach(function (button) {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    });
     renderAvatar();
   }
 
@@ -1397,7 +1411,9 @@
     importFileEl.addEventListener("change", handleImportFile);
 
     portraitChooseEl.addEventListener("click", handlePortraitChooseClick);
+    portraitCameraEl.addEventListener("click", handlePortraitCameraClick);
     portraitFileEl.addEventListener("change", handlePortraitFileChange);
+    portraitCameraFileEl.addEventListener("change", handlePortraitFileChange);
     portraitRemoveEl.addEventListener("click", handlePortraitRemoveClick);
     cropZoomEl.addEventListener("input", handleCropZoomInput);
     cropStageEl.addEventListener("pointerdown", handleCropPointerDown);

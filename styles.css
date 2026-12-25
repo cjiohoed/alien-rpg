@@ -1106,6 +1106,12 @@ button {
   cursor: wait;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .portrait-camera-action {
+    display: none;
+  }
+}
+
 .portrait-action--remove {
   color: var(--danger);
   border-color: var(--danger-line);
