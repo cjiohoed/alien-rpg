@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#020b0b">
+  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.0.">
+  <title>ALIEN — лист персонажа · AlienRPG v1.0</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23041413'/%3E%3Cpath d='M14 48 32 14l18 34H41l-3-7H26l-3 7Zm15-15h6l-3-8Z' fill='%236edbd0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/>
+    </symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24">
+      <path d="M12 16V4m0 0 4 4m-4-4L8 8M5 20h14"/>
+    </symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24">
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4.2h4.2"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="icon-stress" viewBox="0 0 24 24">
+      <path d="M13.6 1.8 4.4 13.6h5.7L8.8 22.2 19.5 9.6h-6.2l.3-7.8Z"/>
+    </symbol>
+    <symbol id="icon-radiation" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="2.3"/>
+      <path d="M7 3.34A10 10 0 0 1 17 3.34L14 8.54a4 4 0 0 0-4 0Z"/>
+      <path d="M22 12a10 10 0 0 1-5 8.66L14 15.46a4 4 0 0 0 2-3.46Z"/>
+      <path d="M7 20.66A10 10 0 0 1 2 12h6a4 4 0 0 0 2 3.46Z"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#sheet">Перейти к листу персонажа</a>
+
+  <div class="app-shell">
+    <header class="hero" id="top" aria-labelledby="page-title">
+      <div class="hero__meta hero__meta--left">
+        <span class="hero__eyebrow">ЛИСТ ПЕРСОНАЖА</span>
+        <span>НРИ · ВСЕЛЕННАЯ «ЧУЖОЙ»</span>
+      </div>
+
+      <div class="hero__title">
+        <h1 class="hero__word" id="page-title">ALIEN</h1>
+        <p class="hero__subtitle">ЛИСТ ПЕРСОНАЖА</p>
+      </div>
+
+      <div class="hero__meta hero__meta--right">
+        <span class="hero__eyebrow">ВЕРСИЯ 1.0</span>
+        <span>СОХРАНЕНИЕ В БРАУЗЕРЕ</span>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Управление листом">
+      <div class="save-state" aria-live="off">
+        <span class="save-state__dot" aria-hidden="true"></span>
+        <span id="save-status" role="status" aria-live="polite" aria-atomic="true">Готово к заполнению</span>
+      </div>
+
+      <div class="toolbar__actions">
+        <button class="button button--quiet" id="export-btn" type="button" title="Сохранить данные листа в JSON-файл">
+          <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+          <span>Экспорт JSON</span>
+        </button>
+        <button class="button button--quiet" id="import-btn" type="button" title="Загрузить данные листа из JSON-файла">
+          <svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
+          <span>Импорт JSON</span>
+        </button>
+        <button class="button button--danger" id="reset-btn" type="button" title="Очистить лист и сохранённые данные">
+          <svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
+          <span>Сбросить лист</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="file-warning" id="file-warning" role="note" hidden>
+      <span class="file-warning__mark" aria-hidden="true">!</span>
+      <p><strong>Файловый запуск.</strong> Браузер может не сохранять лист между папками версий. Для предсказуемого сохранения откройте приложение по локальному HTTP-адресу или переносите данные через экспорт и импорт JSON.</p>
+    </div>
+
+    <main class="sheet" id="sheet" tabindex="-1">
+      <div class="sheet-layout">
+        <div class="column column--left">
+          <section class="panel identity-panel" aria-labelledby="identity-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="identity-title">Личность</h2>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="name-rank">Имя / звание</label>
+              <input class="input" id="name-rank" type="text" data-path="identity.nameRank" placeholder="Имя и звание" autocomplete="off">
+            </div>
+
+            <div class="identity-body">
+              <div class="identity-fields">
+                <div class="field">
+                  <label class="field__label" for="species">Вид</label>
+                  <input class="input" id="species" type="text" data-path="identity.species" placeholder="Вид" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="homeworld">Родной мир</label>
+                  <input class="input" id="homeworld" type="text" data-path="identity.homeworld" placeholder="Родной мир" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="career">Профессия / специальность</label>
+                  <input class="input" id="career" type="text" data-path="identity.career" placeholder="Профессия и специальность" autocomplete="off">
+                </div>
+              </div>
+              <div class="portrait-frame" role="img" aria-label="Пустая рамка портрета. Загрузка портрета в версии 1.0 не входит."></div>
+            </div>
+          </section>
+
+          <section class="panel history-panel" aria-labelledby="history-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="history-title">История и характер</h2>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="background">Предыстория</label>
+              <textarea class="textarea" id="background" data-path="identity.background" rows="3" placeholder="Происхождение, профессия, важные события" autocomplete="off"></textarea>
+            </div>
+            <div class="field">
+              <label class="field__label" for="appearance">Внешность</label>
+              <textarea class="textarea" id="appearance" data-path="identity.appearance" rows="2" placeholder="Заметные черты и приметы" autocomplete="off"></textarea>
+            </div>
+            <div class="field">
+              <label class="field__label" for="personality-trauma">Характер / травма</label>
+              <textarea class="textarea" id="personality-trauma" data-path="identity.personalityTrauma" rows="3" placeholder="Нрав, привычки, последствия пережитого" autocomplete="off"></textarea>
+            </div>
+            <div class="field">
+              <label class="field__label" for="personal-agenda">Личная цель</label>
+              <textarea class="textarea" id="personal-agenda" data-path="identity.personalAgenda" rows="2" placeholder="Чего хочет персонаж" autocomplete="off"></textarea>
+            </div>
+
+            <div class="relationship-group" role="group" aria-labelledby="relationships-title">
+              <h3 class="field-group__title" id="relationships-title">Связи</h3>
+              <div class="relationship-grid">
+                <div class="field">
+                  <label class="field__label" for="buddy">Друг</label>
+                  <input class="input" id="buddy" type="text" data-path="identity.buddy" placeholder="Кто это?" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="rival">Соперник</label>
+                  <input class="input" id="rival" type="text" data-path="identity.rival" placeholder="Кто это?" autocomplete="off">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="experience-title">
+            <div class="panel__head panel__head--split">
+              <h2 class="panel__title" id="experience-title">Очки опыта</h2>
+              <span class="panel__aside" id="experience-value">0 / 10</span>
+            </div>
+            <div class="pips" data-track="experience" data-max="10" role="slider" tabindex="0"
+                 aria-labelledby="experience-title" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"
+                 aria-valuetext="0 из 10" title="Нажмите на деление, чтобы отметить уровень; повторное нажатие на последнее заполненное уменьшает его."></div>
+          </section>
+        </div>
+
+        <div class="column column--center">
+          <section class="panel link-panel" aria-labelledby="attributes-skills-title">
+            <div class="panel__head panel__head--split">
+              <h2 class="panel__title" id="attributes-skills-title">Характеристики и навыки</h2>
+              <span class="panel__aside">4 группы · 12 навыков</span>
+            </div>
+
+            <div class="link-groups">
+              <div class="link-group" data-link-group="strength" role="group" aria-labelledby="group-strength-name">
+                <div class="link-group__head">
+                  <span class="link-code" aria-hidden="true">СИ</span>
+                  <h3 class="link-group__name" id="group-strength-name">Сила</h3>
+                  <div class="oct link-group__value">
+                    <input class="oct__input" id="attr-strength" type="text" inputmode="numeric" data-path="attributes.strength" data-kind="int" autocomplete="off" aria-label="Сила — значение">
+                  </div>
+                </div>
+                <div class="link-group__skills">
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-close-combat">Ближний бой</label>
+                    <div class="oct"><input class="oct__input" id="skill-close-combat" type="text" inputmode="numeric" data-path="skills.closeCombat" data-kind="int" autocomplete="off"></div>
+                  </div>
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-heavy-machinery">Тяжёлая техника</label>
+                    <div class="oct"><input class="oct__input" id="skill-heavy-machinery" type="text" inputmode="numeric" data-path="skills.heavyMachinery" data-kind="int" autocomplete="off"></div>
+                  </div>
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-stamina">Выносливость</label>
+                    <div class="oct"><input class="oct__input" id="skill-stamina" type="text" inputmode="numeric" data-path="skills.stamina" data-kind="int" autocomplete="off"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="link-group" data-link-group="agility" role="group" aria-labelledby="group-agility-name">
+                <div class="link-group__head">
+                  <span class="link-code" aria-hidden="true">ЛВ</span>
+                  <h3 class="link-group__name" id="group-agility-name">Ловкость</h3>
+                  <div class="oct link-group__value">
+                    <input class="oct__input" id="attr-agility" type="text" inputmode="numeric" data-path="attributes.agility" data-kind="int" autocomplete="off" aria-label="Ловкость — значение">
+                  </div>
+                </div>
+                <div class="link-group__skills">
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-mobility">Подвижность</label>
+                    <div class="oct"><input class="oct__input" id="skill-mobility" type="text" inputmode="numeric" data-path="skills.mobility" data-kind="int" autocomplete="off"></div>
+                  </div>
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-ranged-combat">Дальний бой</label>
+                    <div class="oct"><input class="oct__input" id="skill-ranged-combat" type="text" inputmode="numeric" data-path="skills.rangedCombat" data-kind="int" autocomplete="off"></div>
+                  </div>
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-piloting">Пилотирование</label>
+                    <div class="oct"><input class="oct__input" id="skill-piloting" type="text" inputmode="numeric" data-path="skills.piloting" data-kind="int" autocomplete="off"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="link-group" data-link-group="wits" role="group" aria-labelledby="group-wits-name">
+                <div class="link-group__head">
+                  <span class="link-code" aria-hidden="true">СМ</span>
+                  <h3 class="link-group__name" id="group-wits-name">Смекалка</h3>
+                  <div class="oct link-group__value">
+                    <input class="oct__input" id="attr-wits" type="text" inputmode="numeric" data-path="attributes.wits" data-kind="int" autocomplete="off" aria-label="Смекалка — значение">
+                  </div>
+                </div>
+                <div class="link-group__skills">
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-observation">Наблюдательность</label>
+                    <div class="oct"><input class="oct__input" id="skill-observation" type="text" inputmode="numeric" data-path="skills.observation" data-kind="int" autocomplete="off"></div>
+                  </div>
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-comtech">Информатика</label>
+                    <div class="oct"><input class="oct__input" id="skill-comtech" type="text" inputmode="numeric" data-path="skills.comtech" data-kind="int" autocomplete="off"></div>
+                  </div>
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-survival">Выживание</label>
+                    <div class="oct"><input class="oct__input" id="skill-survival" type="text" inputmode="numeric" data-path="skills.survival" data-kind="int" autocomplete="off"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="link-group" data-link-group="empathy" role="group" aria-labelledby="group-empathy-name">
+                <div class="link-group__head">
+                  <span class="link-code" aria-hidden="true">ЭМ</span>
+                  <h3 class="link-group__name" id="group-empathy-name">Эмпатия</h3>
+                  <div class="oct link-group__value">
+                    <input class="oct__input" id="attr-empathy" type="text" inputmode="numeric" data-path="attributes.empathy" data-kind="int" autocomplete="off" aria-label="Эмпатия — значение">
+                  </div>
+                </div>
+                <div class="link-group__skills">
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-command">Командование</label>
+                    <div class="oct"><input class="oct__input" id="skill-command" type="text" inputmode="numeric" data-path="skills.command" data-kind="int" autocomplete="off"></div>
+                  </div>
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-manipulation">Убеждение</label>
+                    <div class="oct"><input class="oct__input" id="skill-manipulation" type="text" inputmode="numeric" data-path="skills.manipulation" data-kind="int" autocomplete="off"></div>
+                  </div>
+                  <div class="link-skill">
+                    <label class="link-skill__name" for="skill-medical-aid">Медицинская помощь</label>
+                    <div class="oct"><input class="oct__input" id="skill-medical-aid" type="text" inputmode="numeric" data-path="skills.medicalAid" data-kind="int" autocomplete="off"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel weapons-panel" aria-labelledby="weapons-title">
+            <div class="panel__head panel__head--split">
+              <h2 class="panel__title" id="weapons-title">Оружие</h2>
+              <span class="panel__aside" id="weapons-count">5 строк</span>
+            </div>
+            <div class="weapons">
+              <div class="weapons__head" aria-hidden="true">
+                <span>Название</span>
+                <span>Бонус</span>
+                <span>Урон</span>
+                <span>Дистанция</span>
+                <span>Перезарядки</span>
+                <span>Заметки</span>
+                <span></span>
+              </div>
+              <div class="weapons__rows" id="weapons-rows"></div>
+            </div>
+            <div class="empty-state" id="weapons-empty" hidden>Строк пока нет. Добавьте оружие кнопкой ниже.</div>
+            <button class="button button--add" id="add-weapon" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+              <span>Добавить оружие</span>
+            </button>
+          </section>
+
+          <section class="panel" aria-labelledby="talents-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="talents-title">Таланты</h2>
+            </div>
+            <textarea class="textarea" id="talents" data-path="talents" rows="4" placeholder="Названия талантов и краткие пометки" autocomplete="off" aria-labelledby="talents-title"></textarea>
+          </section>
+        </div>
+
+        <div class="column column--right">
+          <section class="panel" aria-labelledby="state-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="state-title">Состояние</h2>
+            </div>
+
+            <div class="tracker">
+              <div class="tracker__head">
+                <h3 class="tracker__name" id="stress-title">Уровень стресса</h3>
+                <span class="tracker__value" id="stress-value">0 / 10</span>
+              </div>
+              <div class="pips" data-track="stress" data-max="10" role="slider" tabindex="0"
+                   aria-labelledby="stress-title" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"
+                   aria-valuetext="0 из 10" title="Нажмите на деление, чтобы отметить уровень; повторное нажатие на последнее заполненное уменьшает его."></div>
+            </div>
+
+            <div class="tracker">
+              <div class="tracker__head">
+                <h3 class="tracker__name" id="radiation-title">Радиация</h3>
+                <span class="tracker__value" id="radiation-value">0 / 10</span>
+              </div>
+              <div class="pips" data-track="radiation" data-max="10" role="slider" tabindex="0"
+                   aria-labelledby="radiation-title" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"
+                   aria-valuetext="0 из 10" title="Нажмите на деление, чтобы отметить уровень; повторное нажатие на последнее заполненное уменьшает его."></div>
+            </div>
+
+            <fieldset class="conditions">
+              <legend class="sr-only">Состояния</legend>
+              <label class="condition" for="condition-starving">
+                <input class="condition__input" type="checkbox" id="condition-starving" data-path="conditions.starving">
+                <span class="condition__mark" aria-hidden="true"></span>
+                <span class="condition__copy">
+                  <span class="condition__name">Голод</span>
+                  <span class="condition__note">Нет лечения / нет снятия стресса</span>
+                </span>
+              </label>
+              <label class="condition" for="condition-exhausted">
+                <input class="condition__input" type="checkbox" id="condition-exhausted" data-path="conditions.exhausted">
+                <span class="condition__mark" aria-hidden="true"></span>
+                <span class="condition__copy">
+                  <span class="condition__name">Изнеможение</span>
+                  <span class="condition__note">Нет снятия стресса</span>
+                </span>
+              </label>
+              <label class="condition" for="condition-dehydrated">
+                <input class="condition__input" type="checkbox" id="condition-dehydrated" data-path="conditions.dehydrated">
+                <span class="condition__mark" aria-hidden="true"></span>
+                <span class="condition__copy">
+                  <span class="condition__name">Обезвоживание</span>
+                  <span class="condition__note">Нет лечения / нет снятия стресса</span>
+                </span>
+              </label>
+              <label class="condition" for="condition-freezing">
+                <input class="condition__input" type="checkbox" id="condition-freezing" data-path="conditions.freezing">
+                <span class="condition__mark" aria-hidden="true"></span>
+                <span class="condition__copy">
+                  <span class="condition__name">Переохлаждение</span>
+                  <span class="condition__note">Нет лечения / нет снятия стресса</span>
+                </span>
+              </label>
+            </fieldset>
+          </section>
+
+          <section class="panel" aria-labelledby="vitals-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="vitals-title">Броня и здоровье</h2>
+            </div>
+
+            <div class="vitals-armor">
+              <div class="field">
+                <label class="field__label" for="armor">Броня</label>
+                <input class="input" id="armor" type="text" data-path="combat.armor" placeholder="Нет" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="field__label" for="armor-rating">Рейтинг</label>
+                <input class="input" id="armor-rating" type="text" inputmode="numeric" data-path="combat.armorRating" data-kind="int" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="vitals-grid">
+              <div class="field">
+                <label class="field__label" for="health-max">Здоровье</label>
+                <input class="input" id="health-max" type="text" inputmode="numeric" data-path="combat.healthMax" data-kind="int" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="field__label" for="damage">Урон</label>
+                <input class="input" id="damage" type="text" inputmode="numeric" data-path="combat.damage" data-kind="int" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="critical-injury">Критическая травма</label>
+              <textarea class="textarea" id="critical-injury" data-path="combat.criticalInjury" rows="2" placeholder="Описание травмы и её последствий" autocomplete="off"></textarea>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="resources-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="resources-title">Расходники</h2>
+            </div>
+
+            <div class="consumables" role="group" aria-label="Расходники">
+              <div class="consumable">
+                <label class="field__label" for="water">Вода</label>
+                <input class="input input--center" id="water" type="text" inputmode="numeric" data-path="consumables.water" data-kind="int" autocomplete="off">
+              </div>
+              <div class="consumable">
+                <label class="field__label" for="food">Еда</label>
+                <input class="input input--center" id="food" type="text" inputmode="numeric" data-path="consumables.food" data-kind="int" autocomplete="off">
+              </div>
+              <div class="consumable">
+                <label class="field__label" for="power">Энергия</label>
+                <input class="input input--center" id="power" type="text" inputmode="numeric" data-path="consumables.power" data-kind="int" autocomplete="off">
+              </div>
+              <div class="consumable">
+                <label class="field__label" for="air">Воздух</label>
+                <input class="input input--center" id="air" type="text" inputmode="numeric" data-path="consumables.air" data-kind="int" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="tracker tracker--story">
+              <div class="tracker__head">
+                <h3 class="tracker__name" id="story-title">Очки истории</h3>
+                <span class="tracker__value" id="story-points-value">0 / 3</span>
+              </div>
+              <div class="pips pips--story" data-track="storyPoints" data-max="3" role="slider" tabindex="0"
+                   aria-labelledby="story-title" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"
+                   aria-valuetext="0 из 3" title="Нажмите на деление, чтобы отметить уровень; повторное нажатие на последнее заполненное уменьшает его."></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="items-title">
+            <div class="panel__head">
+              <h2 class="panel__title" id="items-title">Особая вещь и мелочи</h2>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="signature-item">Особая вещь</label>
+              <textarea class="textarea" id="signature-item" data-path="items.signatureItem" rows="2" placeholder="Что напоминает персонажу о доме?" autocomplete="off"></textarea>
+            </div>
+            <div class="field">
+              <label class="field__label" for="tiny-items">Мелочи</label>
+              <textarea class="textarea" id="tiny-items" data-path="items.tinyItems" rows="3" placeholder="Например: жетоны, зажигалка, нож…" autocomplete="off"></textarea>
+            </div>
+            <div class="field">
+              <label class="field__label" for="player">Игрок</label>
+              <input class="input" id="player" type="text" data-path="player" placeholder="Имя игрока" autocomplete="off">
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="panel gear-panel" aria-labelledby="gear-title">
+        <div class="panel__head panel__head--split">
+          <h2 class="panel__title" id="gear-title">Снаряжение</h2>
+          <span class="panel__aside" id="gear-count">10 строк</span>
+        </div>
+
+        <div class="gear-layout">
+          <div class="gear-main">
+            <div class="gear-head" aria-hidden="true">
+              <div class="gear-head__group">
+                <span></span><span>Название</span><span>Вес</span><span></span>
+              </div>
+              <div class="gear-head__group">
+                <span></span><span>Название</span><span>Вес</span><span></span>
+              </div>
+            </div>
+            <div class="gear-rows" id="gear-rows"></div>
+            <div class="empty-state" id="gear-empty" hidden>Строк пока нет. Добавьте снаряжение кнопкой ниже.</div>
+            <button class="button button--add" id="add-gear" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+              <span>Добавить снаряжение</span>
+            </button>
+          </div>
+
+          <aside class="gear-summary" aria-label="Деньги и нагрузка">
+            <div class="field">
+              <label class="field__label" for="cash">Наличные</label>
+              <div class="input-affix">
+                <span class="input-affix__mark" aria-hidden="true">$</span>
+                <input class="input input--affix" id="cash" type="text" inputmode="decimal" data-path="finance.cash" data-kind="decimal" autocomplete="off" aria-describedby="cash-hint">
+              </div>
+              <span class="field__hint" id="cash-hint">Сумма в долларах</span>
+            </div>
+            <div class="gear-summary__split">
+              <div class="field">
+                <label class="field__label" for="encumbrance-max">Нагрузка · максимум</label>
+                <input class="input" id="encumbrance-max" type="text" inputmode="decimal" data-path="encumbrance.maximum" data-kind="decimal" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="field__label" for="encumbrance-current">Нагрузка · текущая</label>
+                <input class="input" id="encumbrance-current" type="text" inputmode="decimal" data-path="encumbrance.current" data-kind="decimal" autocomplete="off">
+              </div>
+            </div>
+            <p class="form-note">Вес и нагрузка вводятся вручную и не пересчитываются.</p>
+          </aside>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <span>Данные листа сохраняются только в этом браузере</span>
+      <span>ALIEN RPG · лист персонажа · v1.0</span>
+    </footer>
+  </div>
+
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+    <form class="dialog__form" method="dialog">
+      <div class="dialog__body">
+        <p class="dialog__overline" id="dialog-overline">Подтверждение</p>
+        <h2 class="dialog__title" id="dialog-title"></h2>
+        <p class="dialog__message" id="dialog-message"></p>
+      </div>
+      <div class="dialog__actions">
+        <button class="button button--quiet" id="dialog-cancel" type="submit" value="cancel">Отмена</button>
+        <button class="button button--primary" id="dialog-confirm" type="submit" value="confirm">Подтвердить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
