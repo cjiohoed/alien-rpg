@@ -2,7 +2,7 @@
   "use strict";
 
   const APP_ID = "AlienRPG";
-  const APP_VERSION = "1.0";
+  const APP_VERSION = "1.1";
   const SCHEMA_VERSION = 1;
   const STORAGE_KEY = "alienRpg.characterSheet";
   const INITIAL_WEAPON_ROWS = 5;
@@ -34,6 +34,19 @@
   ];
   const CONDITION_KEYS = ["starving", "exhausted", "dehydrated", "freezing"];
   const CONSUMABLE_KEYS = ["water", "food", "power", "air"];
+  const PANEL_IDS = [
+    "identity",
+    "history",
+    "experience",
+    "stats",
+    "weapons",
+    "talents",
+    "state",
+    "vitals",
+    "resources",
+    "items",
+    "gear"
+  ];
   const IDENTITY_TEXT_KEYS = [
     "nameRank",
     "species",
@@ -78,8 +91,10 @@
   const dialogCancelEl = document.getElementById("dialog-cancel");
   const dialogOverlineEl = document.getElementById("dialog-overline");
   const toastEl = document.getElementById("toast");
+  const liteToggleEl = document.getElementById("lite-mode-toggle");
 
   let state = createEmptyState();
+  let uiState = createDefaultUi();
   let saveTimer = null;
   let pendingSave = false;
   let toastTimer = null;
@@ -268,13 +283,38 @@
     return normalized;
   }
 
+  function createDefaultUi() {
+    return { collapsedPanels: [], liteMode: false };
+  }
+
+  function normalizeUi(raw) {
+    const normalized = createDefaultUi();
+    if (!isPlainObject(raw)) return normalized;
+
+    if (Array.isArray(raw.collapsedPanels)) {
+      for (const id of raw.collapsedPanels) {
+        if (typeof id === "string" && PANEL_IDS.includes(id) && !normalized.collapsedPanels.includes(id)) {
+          normalized.collapsedPanels.push(id);
+        }
+      }
+    }
+    if (typeof raw.liteMode === "boolean") normalized.liteMode = raw.liteMode;
+    return normalized;
+  }
+
   function makeEnvelope() {
     return {
       app: APP_ID,
       appVersion: APP_VERSION,
       schemaVersion: SCHEMA_VERSION,
       savedAt: new Date().toISOString(),
-      data: state
+      data: state,
+      ui: {
+        collapsedPanels: PANEL_IDS.filter(function (id) {
+          return uiState.collapsedPanels.includes(id);
+        }),
+        liteMode: uiState.liteMode
+      }
     };
   }
 
@@ -283,7 +323,7 @@
     if (raw.app !== APP_ID) throw new Error("Это не файл листа AlienRPG.");
     if (!Number.isInteger(raw.schemaVersion)) throw new Error("В файле отсутствует номер версии структуры данных.");
     if (raw.schemaVersion > SCHEMA_VERSION) {
-      throw new Error("Данные созданы более новой версией приложения и не могут быть открыты в AlienRPG v1.0.");
+      throw new Error("Данные созданы более новой версией приложения и не могут быть открыты в AlienRPG v1.1.");
     }
     if (raw.schemaVersion !== SCHEMA_VERSION) {
       throw new Error("Неподдерживаемая версия структуры данных.");
@@ -594,6 +634,53 @@
     growAllTextareas();
   }
 
+  function updatePanelToggleState(panel) {
+    const id = panel.dataset.panelId;
+    const collapsed = uiState.collapsedPanels.includes(id);
+    const toggle = panel.querySelector("[data-panel-toggle]");
+    panel.classList.toggle("is-collapsed", collapsed);
+    if (!toggle) return;
+
+    const titleEl = panel.querySelector(".panel__title");
+    const title = titleEl ? titleEl.textContent.trim() : "блок";
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.setAttribute("aria-label", (collapsed ? "Развернуть блок «" : "Свернуть блок «") + title + "»");
+    toggle.title = collapsed ? "Развернуть блок" : "Свернуть блок";
+  }
+
+  function applyUiState() {
+    document.documentElement.classList.toggle("lite-mode", uiState.liteMode);
+    if (liteToggleEl) liteToggleEl.checked = uiState.liteMode;
+    document.querySelectorAll(".panel[data-panel-id]").forEach(updatePanelToggleState);
+  }
+
+  function togglePanel(toggle) {
+    const panel = toggle.closest(".panel[data-panel-id]");
+    if (!panel) return;
+    const id = panel.dataset.panelId;
+    if (!PANEL_IDS.includes(id)) return;
+
+    if (uiState.collapsedPanels.includes(id)) {
+      uiState.collapsedPanels = uiState.collapsedPanels.filter(function (value) {
+        return value !== id;
+      });
+    } else {
+      uiState.collapsedPanels.push(id);
+    }
+    updatePanelToggleState(panel);
+
+    if (!uiState.collapsedPanels.includes(id)) {
+      panel.querySelectorAll("textarea.textarea").forEach(autoGrow);
+    }
+    scheduleSave();
+  }
+
+  function handleLiteModeChange() {
+    uiState.liteMode = Boolean(liteToggleEl && liteToggleEl.checked);
+    document.documentElement.classList.toggle("lite-mode", uiState.liteMode);
+    scheduleSave();
+  }
+
   function buildPipControls() {
     document.querySelectorAll(".pips").forEach(function (group) {
       const max = Number(group.dataset.max);
@@ -823,6 +910,7 @@
     if (!file) return;
 
     let importedState;
+    let importedUi;
     try {
       const text = await file.text();
       let parsed;
@@ -832,6 +920,7 @@
         throw new Error("Файл не является корректным JSON.");
       }
       importedState = parseEnvelope(parsed);
+      importedUi = normalizeUi(parsed.ui);
     } catch (error) {
       await showNotice(
         "Не удалось импортировать файл",
@@ -857,7 +946,9 @@
     window.clearTimeout(saveTimer);
     saveTimer = null;
     state = importedState;
+    uiState = importedUi;
     pendingSave = false;
+    applyUiState();
     populateForm();
     pendingSave = true;
     if (saveNow()) {
@@ -881,6 +972,8 @@
     saveTimer = null;
     pendingSave = false;
     state = createEmptyState();
+    uiState = createDefaultUi();
+    applyUiState();
     populateForm();
 
     try {
@@ -900,6 +993,12 @@
     sheetEl.addEventListener("input", handleInput);
     sheetEl.addEventListener("change", handleChange);
     sheetEl.addEventListener("click", handleSheetClick);
+    sheetEl.addEventListener("click", function (event) {
+      if (!(event.target instanceof Element)) return;
+      const toggle = event.target.closest("[data-panel-toggle]");
+      if (toggle) togglePanel(toggle);
+    });
+    if (liteToggleEl) liteToggleEl.addEventListener("change", handleLiteModeChange);
     document.querySelectorAll(".pips").forEach(function (group) {
       group.addEventListener("keydown", handleTrackKeydown);
     });
@@ -946,14 +1045,17 @@
       if (saved !== null) {
         const parsed = JSON.parse(saved);
         state = parseEnvelope(parsed);
+        uiState = normalizeUi(parsed.ui);
         restored = true;
         savedAt = parsed && typeof parsed.savedAt === "string" ? parsed.savedAt : null;
       }
     } catch (error) {
       state = createEmptyState();
+      uiState = createDefaultUi();
       startupError = error;
     }
 
+    applyUiState();
     populateForm();
     attachEvents();
     isInitialized = true;

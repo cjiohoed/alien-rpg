@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#020b0b">
-  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.0.">
-  <title>ALIEN — лист персонажа · AlienRPG v1.0</title>
+  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.1.">
+  <title>ALIEN — лист персонажа · AlienRPG v1.1</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23041413'/%3E%3Cpath d='M14 48 32 14l18 34H41l-3-7H26l-3 7Zm15-15h6l-3-8Z' fill='%236edbd0'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -53,7 +53,7 @@
       </div>
 
       <div class="hero__meta hero__meta--right">
-        <span class="hero__eyebrow">ВЕРСИЯ 1.0</span>
+        <span class="hero__eyebrow">ВЕРСИЯ 1.1</span>
         <span>СОХРАНЕНИЕ В БРАУЗЕРЕ</span>
       </div>
     </header>
@@ -64,19 +64,28 @@
         <span id="save-status" role="status" aria-live="polite" aria-atomic="true">Готово к заполнению</span>
       </div>
 
-      <div class="toolbar__actions">
-        <button class="button button--quiet" id="export-btn" type="button" title="Сохранить данные листа в JSON-файл">
-          <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
-          <span>Экспорт JSON</span>
-        </button>
-        <button class="button button--quiet" id="import-btn" type="button" title="Загрузить данные листа из JSON-файла">
-          <svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
-          <span>Импорт JSON</span>
-        </button>
-        <button class="button button--danger" id="reset-btn" type="button" title="Очистить лист и сохранённые данные">
-          <svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
-          <span>Сбросить лист</span>
-        </button>
+      <div class="toolbar__right">
+        <label class="lite-switch" title="Для слабых устройств: отключает фиксированный фон и упрощает тени и фильтры">
+          <span class="lite-switch__label">Облегчённый режим</span>
+          <input class="lite-switch__input" id="lite-mode-toggle" type="checkbox" role="switch" aria-describedby="lite-mode-hint">
+          <span class="lite-switch__track" aria-hidden="true"><span class="lite-switch__thumb"></span></span>
+        </label>
+        <span class="sr-only" id="lite-mode-hint">Отключает фиксированный фон и упрощает тени и фильтры; выключение возвращает обычное оформление.</span>
+
+        <div class="toolbar__actions">
+          <button class="button button--quiet" id="export-btn" type="button" title="Сохранить данные листа в JSON-файл">
+            <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+            <span>Экспорт JSON</span>
+          </button>
+          <button class="button button--quiet" id="import-btn" type="button" title="Загрузить данные листа из JSON-файла">
+            <svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
+            <span>Импорт JSON</span>
+          </button>
+          <button class="button button--danger" id="reset-btn" type="button" title="Очистить лист и сохранённые данные">
+            <svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
+            <span>Сбросить лист</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -88,9 +97,10 @@
     <main class="sheet" id="sheet" tabindex="-1">
       <div class="sheet-layout">
         <div class="column column--left">
-          <section class="panel identity-panel" aria-labelledby="identity-title">
+          <section class="panel identity-panel" data-panel-id="identity" aria-labelledby="identity-title">
             <div class="panel__head">
               <h2 class="panel__title" id="identity-title">Личность</h2>
+              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Личность»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
 
             <div class="field">
@@ -113,13 +123,14 @@
                   <input class="input" id="career" type="text" data-path="identity.career" placeholder="Профессия и специальность" autocomplete="off">
                 </div>
               </div>
-              <div class="portrait-frame" role="img" aria-label="Пустая рамка портрета. Загрузка портрета в версии 1.0 не входит."></div>
+              <div class="portrait-frame" role="img" aria-label="Пустая рамка портрета. Загрузка портрета в версии 1.1 не входит."></div>
             </div>
           </section>
 
-          <section class="panel history-panel" aria-labelledby="history-title">
+          <section class="panel history-panel" data-panel-id="history" aria-labelledby="history-title">
             <div class="panel__head">
               <h2 class="panel__title" id="history-title">История и характер</h2>
+              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «История и характер»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
 
             <div class="field">
@@ -154,10 +165,13 @@
             </div>
           </section>
 
-          <section class="panel" aria-labelledby="experience-title">
+          <section class="panel" data-panel-id="experience" aria-labelledby="experience-title">
             <div class="panel__head panel__head--split">
               <h2 class="panel__title" id="experience-title">Очки опыта</h2>
-              <span class="panel__aside" id="experience-value">0 / 10</span>
+              <div class="panel__tools">
+                <span class="panel__aside" id="experience-value">0 / 10</span>
+                <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Очки опыта»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
+              </div>
             </div>
             <div class="pips" data-track="experience" data-max="10" role="slider" tabindex="0"
                  aria-labelledby="experience-title" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"
@@ -166,10 +180,13 @@
         </div>
 
         <div class="column column--center">
-          <section class="panel link-panel" aria-labelledby="attributes-skills-title">
+          <section class="panel link-panel" data-panel-id="stats" aria-labelledby="attributes-skills-title">
             <div class="panel__head panel__head--split">
               <h2 class="panel__title" id="attributes-skills-title">Характеристики и навыки</h2>
-              <span class="panel__aside">4 группы · 12 навыков</span>
+              <div class="panel__tools">
+                <span class="panel__aside">4 группы · 12 навыков</span>
+                <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Характеристики и навыки»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
+              </div>
             </div>
 
             <div class="link-groups">
@@ -271,10 +288,13 @@
             </div>
           </section>
 
-          <section class="panel weapons-panel" aria-labelledby="weapons-title">
+          <section class="panel weapons-panel" data-panel-id="weapons" aria-labelledby="weapons-title">
             <div class="panel__head panel__head--split">
               <h2 class="panel__title" id="weapons-title">Оружие</h2>
-              <span class="panel__aside" id="weapons-count">5 строк</span>
+              <div class="panel__tools">
+                <span class="panel__aside" id="weapons-count">5 строк</span>
+                <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Оружие»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
+              </div>
             </div>
             <div class="weapons">
               <div class="weapons__head" aria-hidden="true">
@@ -295,18 +315,20 @@
             </button>
           </section>
 
-          <section class="panel" aria-labelledby="talents-title">
+          <section class="panel" data-panel-id="talents" aria-labelledby="talents-title">
             <div class="panel__head">
               <h2 class="panel__title" id="talents-title">Таланты</h2>
+              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Таланты»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
             <textarea class="textarea" id="talents" data-path="talents" rows="4" placeholder="Названия талантов и краткие пометки" autocomplete="off" aria-labelledby="talents-title"></textarea>
           </section>
         </div>
 
         <div class="column column--right">
-          <section class="panel" aria-labelledby="state-title">
+          <section class="panel" data-panel-id="state" aria-labelledby="state-title">
             <div class="panel__head">
               <h2 class="panel__title" id="state-title">Состояние</h2>
+              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Состояние»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
 
             <div class="tracker">
@@ -366,9 +388,10 @@
             </fieldset>
           </section>
 
-          <section class="panel" aria-labelledby="vitals-title">
+          <section class="panel" data-panel-id="vitals" aria-labelledby="vitals-title">
             <div class="panel__head">
               <h2 class="panel__title" id="vitals-title">Броня и здоровье</h2>
+              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Броня и здоровье»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
 
             <div class="vitals-armor">
@@ -399,9 +422,10 @@
             </div>
           </section>
 
-          <section class="panel" aria-labelledby="resources-title">
+          <section class="panel" data-panel-id="resources" aria-labelledby="resources-title">
             <div class="panel__head">
               <h2 class="panel__title" id="resources-title">Расходники</h2>
+              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Расходники»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
 
             <div class="consumables" role="group" aria-label="Расходники">
@@ -434,9 +458,10 @@
             </div>
           </section>
 
-          <section class="panel" aria-labelledby="items-title">
+          <section class="panel" data-panel-id="items" aria-labelledby="items-title">
             <div class="panel__head">
               <h2 class="panel__title" id="items-title">Особая вещь и мелочи</h2>
+              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Особая вещь и мелочи»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
 
             <div class="field">
@@ -455,10 +480,13 @@
         </div>
       </div>
 
-      <section class="panel gear-panel" aria-labelledby="gear-title">
+      <section class="panel gear-panel" data-panel-id="gear" aria-labelledby="gear-title">
         <div class="panel__head panel__head--split">
           <h2 class="panel__title" id="gear-title">Снаряжение</h2>
-          <span class="panel__aside" id="gear-count">10 строк</span>
+          <div class="panel__tools">
+            <span class="panel__aside" id="gear-count">10 строк</span>
+            <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Снаряжение»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
+          </div>
         </div>
 
         <div class="gear-layout">
@@ -507,7 +535,7 @@
 
     <footer class="footer">
       <span>Данные листа сохраняются только в этом браузере</span>
-      <span>ALIEN RPG · лист персонажа · v1.0</span>
+      <span>ALIEN RPG · лист персонажа · v1.1</span>
     </footer>
   </div>
 
