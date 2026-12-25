@@ -2,12 +2,19 @@
   "use strict";
 
   const APP_ID = "AlienRPG";
-  const APP_VERSION = "1.1";
+  const APP_VERSION = "1.2.1";
   const SCHEMA_VERSION = 1;
   const STORAGE_KEY = "alienRpg.characterSheet";
   const INITIAL_WEAPON_ROWS = 5;
   const INITIAL_GEAR_ROWS = 10;
   const SAVE_DELAY = 350;
+  const AVATAR_WIDTH = 320;
+  const AVATAR_HEIGHT = 400;
+  const AVATAR_QUALITY = 0.82;
+  const AVATAR_MAX_ZOOM = 3;
+  const AVATAR_MAX_SOURCE_BYTES = 25 * 1024 * 1024;
+  const AVATAR_MAX_DATA_URL_LENGTH = 600000;
+  const AVATAR_DATA_URL_PATTERN = /^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/i;
 
   const TRACKS = {
     experience: { max: 10, output: "experience-value" },
@@ -92,9 +99,23 @@
   const dialogOverlineEl = document.getElementById("dialog-overline");
   const toastEl = document.getElementById("toast");
   const liteToggleEl = document.getElementById("lite-mode-toggle");
+  const portraitCellEl = document.getElementById("portrait-cell");
+  const portraitImageEl = document.getElementById("portrait-image");
+  const portraitChooseEl = document.getElementById("portrait-choose");
+  const portraitRemoveEl = document.getElementById("portrait-remove");
+  const portraitFileEl = document.getElementById("portrait-file");
+  const portraitStatusEl = document.getElementById("portrait-status");
+  const cropDialogEl = document.getElementById("crop-dialog");
+  const cropImageEl = document.getElementById("crop-image");
+  const cropStageEl = document.getElementById("crop-stage");
+  const cropZoomEl = document.getElementById("crop-zoom");
+  const cropZoomValueEl = document.getElementById("crop-zoom-value");
+  const cropCancelEl = document.getElementById("crop-cancel");
+  const cropApplyEl = document.getElementById("crop-apply");
 
   let state = createEmptyState();
   let uiState = createDefaultUi();
+  let cropSession = null;
   let saveTimer = null;
   let pendingSave = false;
   let toastTimer = null;
@@ -121,6 +142,7 @@
   function createEmptyState() {
     const identity = {};
     for (const key of IDENTITY_TEXT_KEYS) identity[key] = "";
+    identity.avatar = null;
 
     const attributes = {};
     for (const key of ATTRIBUTE_KEYS) attributes[key] = null;
@@ -150,6 +172,26 @@
       finance: { cash: null },
       encumbrance: { maximum: null, current: null }
     };
+  }
+
+  function normalizeAvatar(rawAvatar) {
+    if (rawAvatar === undefined || rawAvatar === null || rawAvatar === "") return null;
+
+    const avatar = asObject(rawAvatar);
+    const dataUrl = readText(avatar, "dataUrl");
+    if (!AVATAR_DATA_URL_PATTERN.test(dataUrl)) {
+      throw new Error("Портрет содержит повреждённое или неподдерживаемое изображение.");
+    }
+    if (dataUrl.length > AVATAR_MAX_DATA_URL_LENGTH) {
+      throw new Error("Портрет слишком большой для импорта.");
+    }
+
+    const width = readNumber(avatar, "width", true);
+    const height = readNumber(avatar, "height", true);
+    if (width !== AVATAR_WIDTH || height !== AVATAR_HEIGHT) {
+      throw new Error("Размер портрета не поддерживается этой версией приложения.");
+    }
+    return { width, height, dataUrl };
   }
 
   function asObject(value) {
@@ -208,6 +250,7 @@
     for (const key of IDENTITY_TEXT_KEYS) {
       normalized.identity[key] = readText(rawIdentity, key);
     }
+    normalized.identity.avatar = normalizeAvatar(rawIdentity.avatar);
     normalized.player = readText(raw, "player");
 
     const rawAttributes = asObject(raw.attributes);
@@ -323,7 +366,7 @@
     if (raw.app !== APP_ID) throw new Error("Это не файл листа AlienRPG.");
     if (!Number.isInteger(raw.schemaVersion)) throw new Error("В файле отсутствует номер версии структуры данных.");
     if (raw.schemaVersion > SCHEMA_VERSION) {
-      throw new Error("Данные созданы более новой версией приложения и не могут быть открыты в AlienRPG v1.1.");
+      throw new Error("Данные созданы более новой версией приложения и не могут быть открыты в AlienRPG v1.2.1.");
     }
     if (raw.schemaVersion !== SCHEMA_VERSION) {
       throw new Error("Неподдерживаемая версия структуры данных.");
@@ -631,7 +674,348 @@
     renderWeapons();
     renderGear();
     updateAllTracks();
+    renderAvatar();
     growAllTextareas();
+  }
+
+  function renderAvatar() {
+    const avatar = state.identity.avatar;
+    const hasAvatar = Boolean(avatar && avatar.dataUrl);
+    if (hasAvatar) {
+      if (portraitImageEl.getAttribute("src") !== avatar.dataUrl) {
+        portraitImageEl.src = avatar.dataUrl;
+      }
+      portraitImageEl.hidden = false;
+      portraitChooseEl.textContent = "Заменить";
+      portraitRemoveEl.hidden = false;
+      portraitCellEl.classList.add("has-avatar");
+      portraitStatusEl.textContent = "Портрет загружен";
+    } else {
+      portraitImageEl.hidden = true;
+      portraitImageEl.removeAttribute("src");
+      portraitChooseEl.textContent = "Выбрать фото";
+      portraitRemoveEl.hidden = true;
+      portraitCellEl.classList.remove("has-avatar");
+      portraitStatusEl.textContent = "Портрет не выбран";
+    }
+  }
+
+  function getCropMetrics(session) {
+    const cover = Math.max(AVATAR_WIDTH / session.imageWidth, AVATAR_HEIGHT / session.imageHeight);
+    const scale = cover * session.zoom;
+    return {
+      scale,
+      drawWidth: session.imageWidth * scale,
+      drawHeight: session.imageHeight * scale
+    };
+  }
+
+  function clampCropOffsets(session) {
+    const metrics = getCropMetrics(session);
+    const maxX = Math.max(0, (metrics.drawWidth - AVATAR_WIDTH) / 2);
+    const maxY = Math.max(0, (metrics.drawHeight - AVATAR_HEIGHT) / 2);
+    session.offsetX = Math.max(-maxX, Math.min(maxX, session.offsetX));
+    session.offsetY = Math.max(-maxY, Math.min(maxY, session.offsetY));
+  }
+
+  function drawCropPreview(session) {
+    const metrics = getCropMetrics(session);
+    cropImageEl.style.width = (metrics.drawWidth / AVATAR_WIDTH) * 100 + "%";
+    cropImageEl.style.height = (metrics.drawHeight / AVATAR_HEIGHT) * 100 + "%";
+    cropImageEl.style.left = 50 + (session.offsetX / AVATAR_WIDTH) * 100 + "%";
+    cropImageEl.style.top = 50 + (session.offsetY / AVATAR_HEIGHT) * 100 + "%";
+  }
+
+  function updateCropZoomControls(session) {
+    const percent = Math.round(session.zoom * 100) + "%";
+    cropZoomEl.value = session.zoom.toFixed(2);
+    cropZoomValueEl.textContent = percent;
+    cropZoomEl.setAttribute("aria-valuetext", percent);
+  }
+
+  function setCropZoom(value) {
+    if (!cropSession) return;
+    const next = Number(value);
+    if (!Number.isFinite(next)) return;
+    cropSession.zoom = Math.max(1, Math.min(AVATAR_MAX_ZOOM, next));
+    clampCropOffsets(cropSession);
+    drawCropPreview(cropSession);
+    updateCropZoomControls(cropSession);
+  }
+
+  function loadCropImage(url) {
+    return new Promise(function (resolve, reject) {
+      function cleanup() {
+        cropImageEl.removeEventListener("load", onLoad);
+        cropImageEl.removeEventListener("error", onError);
+      }
+      function onLoad() {
+        cleanup();
+        resolve();
+      }
+      function onError() {
+        cleanup();
+        reject(new Error("decode"));
+      }
+      cropImageEl.addEventListener("load", onLoad, { once: true });
+      cropImageEl.addEventListener("error", onError, { once: true });
+      cropImageEl.src = url;
+      if (cropImageEl.complete && cropImageEl.naturalWidth > 0) {
+        cleanup();
+        resolve();
+      }
+    });
+  }
+
+  function handlePortraitChooseClick() {
+    if (!portraitFileEl) return;
+    portraitFileEl.value = "";
+    portraitFileEl.click();
+  }
+
+  async function handlePortraitFileChange(event) {
+    const input = event.currentTarget;
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+
+    if (file.type && !file.type.startsWith("image/")) {
+      await showNotice(
+        "Не удалось открыть изображение",
+        "Выбранный файл не является изображением. Подойдут JPG, PNG или WebP. Текущий портрет не изменён."
+      );
+      return;
+    }
+    if (file.size > AVATAR_MAX_SOURCE_BYTES) {
+      await showNotice(
+        "Файл слишком большой",
+        "Выберите изображение размером до 25 МБ. Оно будет уменьшено локально перед сохранением. Текущий портрет не изменён."
+      );
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    portraitChooseEl.disabled = true;
+    portraitChooseEl.setAttribute("aria-busy", "true");
+    portraitStatusEl.textContent = "Подготовка изображения…";
+    let opened = false;
+    try {
+      cropImageEl.removeAttribute("style");
+      await loadCropImage(objectUrl);
+      if (!cropImageEl.naturalWidth || !cropImageEl.naturalHeight) {
+        throw new Error("empty image");
+      }
+      cropSession = {
+        objectUrl,
+        imageWidth: cropImageEl.naturalWidth,
+        imageHeight: cropImageEl.naturalHeight,
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+        pointers: new Map(),
+        dragStart: null,
+        pinchStart: null
+      };
+      cropStageEl.classList.remove("is-dragging");
+      updateCropZoomControls(cropSession);
+      drawCropPreview(cropSession);
+      cropDialogEl.showModal();
+      opened = true;
+      portraitStatusEl.textContent = "Кадрирование портрета";
+    } catch (error) {
+      URL.revokeObjectURL(objectUrl);
+      cropImageEl.removeAttribute("src");
+      cropSession = null;
+      await showNotice(
+        "Не удалось открыть изображение",
+        "Браузер не смог прочитать выбранный файл как изображение. Подойдут JPG, PNG или WebP. Текущий портрет не изменён."
+      );
+    } finally {
+      portraitChooseEl.disabled = false;
+      portraitChooseEl.removeAttribute("aria-busy");
+      if (!opened) renderAvatar();
+    }
+  }
+
+  function handlePortraitRemoveClick() {
+    if (!state.identity.avatar) return;
+    state.identity.avatar = null;
+    renderAvatar();
+    scheduleSave();
+    portraitChooseEl.focus({ preventScroll: true });
+    showToast("Портрет удалён.");
+  }
+
+  function handleCropZoomInput() {
+    setCropZoom(cropZoomEl.value);
+  }
+
+  function handleCropPointerDown(event) {
+    if (!cropSession) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    try {
+      cropStageEl.setPointerCapture(event.pointerId);
+    } catch (error) {}
+    cropSession.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (cropSession.pointers.size === 1) {
+      cropSession.dragStart = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        offsetX: cropSession.offsetX,
+        offsetY: cropSession.offsetY
+      };
+      cropSession.pinchStart = null;
+    } else if (cropSession.pointers.size === 2) {
+      const points = Array.from(cropSession.pointers.values());
+      cropSession.dragStart = null;
+      cropSession.pinchStart = {
+        distance: Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)),
+        midX: (points[0].x + points[1].x) / 2,
+        midY: (points[0].y + points[1].y) / 2,
+        zoom: cropSession.zoom,
+        offsetX: cropSession.offsetX,
+        offsetY: cropSession.offsetY
+      };
+    }
+    cropStageEl.classList.add("is-dragging");
+  }
+
+  function handleCropPointerMove(event) {
+    if (!cropSession || !cropSession.pointers.has(event.pointerId)) return;
+    event.preventDefault();
+    const rect = cropStageEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    if (cropSession.pointers.size === 1 && cropSession.dragStart && cropSession.dragStart.pointerId === event.pointerId) {
+      const start = cropSession.dragStart;
+      cropSession.offsetX = start.offsetX + ((event.clientX - start.x) * AVATAR_WIDTH) / rect.width;
+      cropSession.offsetY = start.offsetY + ((event.clientY - start.y) * AVATAR_HEIGHT) / rect.height;
+      clampCropOffsets(cropSession);
+      drawCropPreview(cropSession);
+    } else if (cropSession.pointers.size === 2 && cropSession.pinchStart) {
+      cropSession.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const points = Array.from(cropSession.pointers.values());
+      const midX = (points[0].x + points[1].x) / 2;
+      const midY = (points[0].y + points[1].y) / 2;
+      const distance = Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y));
+      const start = cropSession.pinchStart;
+      cropSession.zoom = Math.max(1, Math.min(AVATAR_MAX_ZOOM, start.zoom * (distance / start.distance)));
+      cropSession.offsetX = start.offsetX + ((midX - start.midX) * AVATAR_WIDTH) / rect.width;
+      cropSession.offsetY = start.offsetY + ((midY - start.midY) * AVATAR_HEIGHT) / rect.height;
+      clampCropOffsets(cropSession);
+      drawCropPreview(cropSession);
+      updateCropZoomControls(cropSession);
+    }
+  }
+
+  function handleCropPointerEnd(event) {
+    if (!cropSession) return;
+    if (!cropSession.pointers.delete(event.pointerId)) return;
+    try {
+      if (cropStageEl.hasPointerCapture(event.pointerId)) {
+        cropStageEl.releasePointerCapture(event.pointerId);
+      }
+    } catch (error) {}
+
+    if (cropSession.pointers.size === 1) {
+      const remaining = Array.from(cropSession.pointers.entries())[0];
+      cropSession.dragStart = {
+        pointerId: remaining[0],
+        x: remaining[1].x,
+        y: remaining[1].y,
+        offsetX: cropSession.offsetX,
+        offsetY: cropSession.offsetY
+      };
+      cropSession.pinchStart = null;
+    } else if (cropSession.pointers.size === 0) {
+      cropSession.dragStart = null;
+      cropSession.pinchStart = null;
+      cropStageEl.classList.remove("is-dragging");
+    }
+  }
+
+  function handleCropStageKeydown(event) {
+    if (!cropSession || event.altKey || event.ctrlKey || event.metaKey) return;
+    const step = event.shiftKey ? 16 : 4;
+    let dx = 0;
+    let dy = 0;
+    switch (event.key) {
+      case "ArrowLeft": dx = -step; break;
+      case "ArrowRight": dx = step; break;
+      case "ArrowUp": dy = -step; break;
+      case "ArrowDown": dy = step; break;
+      default: return;
+    }
+    event.preventDefault();
+    cropSession.offsetX += dx;
+    cropSession.offsetY += dy;
+    clampCropOffsets(cropSession);
+    drawCropPreview(cropSession);
+  }
+
+  function renderCroppedAvatar(session) {
+    const metrics = getCropMetrics(session);
+    const canvas = document.createElement("canvas");
+    canvas.width = AVATAR_WIDTH;
+    canvas.height = AVATAR_HEIGHT;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Браузер не поддерживает обработку изображения.");
+
+    const sw = Math.min(session.imageWidth, AVATAR_WIDTH / metrics.scale);
+    const sh = Math.min(session.imageHeight, AVATAR_HEIGHT / metrics.scale);
+    const sx = Math.max(0, Math.min(((metrics.drawWidth - AVATAR_WIDTH) / 2 - session.offsetX) / metrics.scale, session.imageWidth - sw));
+    const sy = Math.max(0, Math.min(((metrics.drawHeight - AVATAR_HEIGHT) / 2 - session.offsetY) / metrics.scale, session.imageHeight - sh));
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(cropImageEl, sx, sy, sw, sh, 0, 0, AVATAR_WIDTH, AVATAR_HEIGHT);
+
+    const webp = canvas.toDataURL("image/webp", AVATAR_QUALITY);
+    let dataUrl = webp.startsWith("data:image/webp;") ? webp : "";
+    const jpeg = canvas.toDataURL("image/jpeg", AVATAR_QUALITY);
+    if (!dataUrl || jpeg.length < dataUrl.length) dataUrl = jpeg;
+    if (!AVATAR_DATA_URL_PATTERN.test(dataUrl)) {
+      throw new Error("Не удалось подготовить портрет.");
+    }
+    if (dataUrl.length > AVATAR_MAX_DATA_URL_LENGTH) {
+      throw new Error("Портрет получился слишком большим. Выберите другое фото.");
+    }
+    return dataUrl;
+  }
+
+  function handleCropApplyClick() {
+    if (!cropSession) return;
+    let dataUrl;
+    try {
+      dataUrl = renderCroppedAvatar(cropSession);
+    } catch (error) {
+      showToast(error && error.message ? error.message : "Не удалось сохранить портрет.", true);
+      return;
+    }
+    state.identity.avatar = { width: AVATAR_WIDTH, height: AVATAR_HEIGHT, dataUrl };
+    scheduleSave();
+    cropDialogEl.close("confirm");
+    renderAvatar();
+    showToast("Портрет сохранён.");
+  }
+
+  function handleCropCancelClick() {
+    if (cropDialogEl.open) cropDialogEl.close("cancel");
+  }
+
+  function cleanupCropSession() {
+    if (cropSession && cropSession.objectUrl) {
+      URL.revokeObjectURL(cropSession.objectUrl);
+    }
+    cropSession = null;
+    cropImageEl.removeAttribute("src");
+    cropImageEl.removeAttribute("style");
+    cropStageEl.classList.remove("is-dragging");
+    portraitChooseEl.disabled = false;
+    portraitChooseEl.removeAttribute("aria-busy");
+    renderAvatar();
   }
 
   function updatePanelToggleState(panel) {
@@ -1011,6 +1395,22 @@
     });
     resetBtn.addEventListener("click", resetSheet);
     importFileEl.addEventListener("change", handleImportFile);
+
+    portraitChooseEl.addEventListener("click", handlePortraitChooseClick);
+    portraitFileEl.addEventListener("change", handlePortraitFileChange);
+    portraitRemoveEl.addEventListener("click", handlePortraitRemoveClick);
+    cropZoomEl.addEventListener("input", handleCropZoomInput);
+    cropStageEl.addEventListener("pointerdown", handleCropPointerDown);
+    cropStageEl.addEventListener("pointermove", handleCropPointerMove);
+    cropStageEl.addEventListener("pointerup", handleCropPointerEnd);
+    cropStageEl.addEventListener("pointercancel", handleCropPointerEnd);
+    cropStageEl.addEventListener("keydown", handleCropStageKeydown);
+    cropApplyEl.addEventListener("click", handleCropApplyClick);
+    cropCancelEl.addEventListener("click", handleCropCancelClick);
+    cropDialogEl.addEventListener("close", cleanupCropSession);
+    cropDialogEl.addEventListener("click", function (event) {
+      if (event.target === cropDialogEl) cropDialogEl.close("cancel");
+    });
 
     dialogEl.addEventListener("close", function () {
       const resolve = dialogResolve;

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#020b0b">
-  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.1.">
-  <title>ALIEN — лист персонажа · AlienRPG v1.1</title>
+  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.2.1.">
+  <title>ALIEN — лист персонажа · AlienRPG v1.2.1</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23041413'/%3E%3Cpath d='M14 48 32 14l18 34H41l-3-7H26l-3 7Zm15-15h6l-3-8Z' fill='%236edbd0'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -53,7 +53,7 @@
       </div>
 
       <div class="hero__meta hero__meta--right">
-        <span class="hero__eyebrow">ВЕРСИЯ 1.1</span>
+        <span class="hero__eyebrow">ВЕРСИЯ 1.2.1</span>
         <span>СОХРАНЕНИЕ В БРАУЗЕРЕ</span>
       </div>
     </header>
@@ -123,7 +123,18 @@
                   <input class="input" id="career" type="text" data-path="identity.career" placeholder="Профессия и специальность" autocomplete="off">
                 </div>
               </div>
-              <div class="portrait-frame" role="img" aria-label="Пустая рамка портрета. Загрузка портрета в версии 1.1 не входит."></div>
+              <div class="portrait-cell" id="portrait-cell">
+                <div class="portrait-frame">
+                  <img class="portrait-frame__image" id="portrait-image" alt="Портрет персонажа" draggable="false" hidden>
+                  <span class="portrait-frame__crt" aria-hidden="true"></span>
+                </div>
+                <div class="portrait-actions">
+                  <button class="portrait-action" id="portrait-choose" type="button">Выбрать фото</button>
+                  <button class="portrait-action portrait-action--remove" id="portrait-remove" type="button" aria-label="Удалить портрет" hidden>Удалить</button>
+                </div>
+                <input class="sr-only" id="portrait-file" type="file" accept="image/*" tabindex="-1" aria-label="Файл портрета">
+                <span class="sr-only" id="portrait-status" role="status" aria-live="polite">Портрет не выбран</span>
+              </div>
             </div>
           </section>
 
@@ -535,7 +546,7 @@
 
     <footer class="footer">
       <span>Данные листа сохраняются только в этом браузере</span>
-      <span>ALIEN RPG · лист персонажа · v1.1</span>
+      <span>ALIEN RPG · лист персонажа · v1.2.1</span>
     </footer>
   </div>
 
@@ -551,6 +562,29 @@
         <button class="button button--primary" id="dialog-confirm" type="submit" value="confirm">Подтвердить</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="dialog crop-dialog" id="crop-dialog" aria-labelledby="crop-title" aria-describedby="crop-hint">
+    <div class="dialog__form">
+      <div class="dialog__body">
+        <p class="dialog__overline">Портрет</p>
+        <h2 class="dialog__title" id="crop-title">Кадрирование портрета</h2>
+        <p class="dialog__message crop-dialog__hint" id="crop-hint">Перетащите изображение, чтобы выбрать область, и настройте масштаб. В рамку попадёт только видимая часть.</p>
+        <div class="crop-stage" id="crop-stage" tabindex="0" role="group" aria-label="Область кадрирования портрета. Перетаскивайте изображение мышью или пальцем; масштаб меняйте ползунком.">
+          <img class="crop-stage__image" id="crop-image" alt="Выбранное фото для кадрирования" draggable="false">
+          <span class="crop-stage__guides" aria-hidden="true"></span>
+        </div>
+        <div class="crop-zoom">
+          <label for="crop-zoom">Масштаб</label>
+          <input id="crop-zoom" type="range" min="1" max="3" step="0.01" value="1">
+          <output id="crop-zoom-value" for="crop-zoom">100%</output>
+        </div>
+      </div>
+      <div class="dialog__actions">
+        <button class="button button--quiet" id="crop-cancel" type="button">Отмена</button>
+        <button class="button button--primary" id="crop-apply" type="button">Сохранить портрет</button>
+      </div>
+    </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
