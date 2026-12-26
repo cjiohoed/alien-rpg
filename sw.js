@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "alienrpg-shell-";
-const CACHE_VERSION = "1.3.1";
+const CACHE_VERSION = "1.3.2";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 // All paths are relative to the deployed application root. This keeps the
@@ -16,6 +16,10 @@ const APP_SHELL = [
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
+  "./icons/favicon.ico",
+  "./icons/favicon-16x16.png",
+  "./icons/favicon-32x32.png",
+  "./icons/favicon-48x48.png",
   "./fonts/AlienRPGDisplay-Five.woff2",
   "./fonts/JetBrainsMono-Regular.woff2",
   "./fonts/JetBrainsMono-Medium.woff2",
