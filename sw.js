@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "alienrpg-shell-";
-const CACHE_VERSION = "1.3.2";
+const CACHE_VERSION = "1.3.3";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 // All paths are relative to the deployed application root. This keeps the
@@ -36,7 +36,8 @@ async function precacheAppShell() {
     APP_SHELL.map(async function (path) {
       const url = shellUrl(path);
       // "reload" bypasses the HTTP cache so a new release never fills its
-      // fresh cache with a stale CSS, JS or font response from the old one.
+      // fresh cache with a stale CSS, JS, fonts or icon response from the
+      // previous release.
       const response = await fetch(new Request(url, { cache: "reload" }));
       if (!response || !response.ok) {
         throw new Error("Не удалось подготовить кэш: " + url);
@@ -47,16 +48,23 @@ async function precacheAppShell() {
 }
 
 self.addEventListener("install", function (event) {
-  // A new worker waits until the page explicitly asks it to take over.
+  // Updates install proactively: the new worker takes over without waiting
+  // for a button press. If precaching fails, it must not activate at all.
   event.waitUntil(
-    precacheAppShell().catch(async function (error) {
-      await caches.delete(CACHE_NAME);
-      throw error;
-    })
+    precacheAppShell()
+      .then(function () {
+        return self.skipWaiting();
+      })
+      .catch(async function (error) {
+        await caches.delete(CACHE_NAME);
+        throw error;
+      })
   );
 });
 
 self.addEventListener("message", function (event) {
+  // Kept for compatibility with pages from v1.3.1 and v1.3.2: their manual
+  // banner sends this message. With skipWaiting in install it is harmless.
   if (event.data && event.data.type === "SKIP_WAITING") {
     event.waitUntil(self.skipWaiting());
   }
@@ -67,18 +75,43 @@ self.addEventListener("activate", function (event) {
     caches
       .keys()
       .then(function (keys) {
+        const oldShells = keys.filter(function (key) {
+          return key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME;
+        });
         return Promise.all(
-          keys
-            .filter(function (key) {
-              return key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME;
-            })
-            .map(function (key) {
-              return caches.delete(key);
-            })
-        );
+          oldShells.map(function (key) {
+            return caches.delete(key);
+          })
+        ).then(function () {
+          return oldShells.length > 0;
+        });
       })
-      .then(function () {
-        return self.clients.claim();
+      .then(function (wasUpdate) {
+        return self.clients.claim().then(function () {
+          if (!wasUpdate) return null;
+          // A worker from v1.3.1/v1.3.2 cannot reload itself automatically.
+          // On an update, start navigating all open windows into the freshly
+          // cached release. Do not await these navigations inside activate():
+          // the new page's fetch can only be served once activation completes.
+          // Pagehide in app.js flushes pending input before unload.
+          return self.clients
+            .matchAll({ type: "window", includeUncontrolled: true })
+            .then(function (clients) {
+              clients.forEach(function (client) {
+                try {
+                  const navigation = client.navigate(client.url);
+                  if (navigation && typeof navigation.catch === "function") {
+                    navigation.catch(function () {
+                      return null;
+                    });
+                  }
+                } catch (error) {
+                  // The open page remains usable; pwa.js v1.3.3+ has its own
+                  // controllerchange reload as a fallback on future updates.
+                }
+              });
+            });
+        });
       })
   );
 });
