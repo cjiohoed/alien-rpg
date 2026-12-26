@@ -2,7 +2,7 @@
   "use strict";
 
   const APP_ID = "AlienRPG";
-  const APP_VERSION = "1.2.2";
+  const APP_VERSION = "1.3.0";
   const SCHEMA_VERSION = 1;
   const STORAGE_KEY = "alienRpg.characterSheet";
   const INITIAL_WEAPON_ROWS = 5;
@@ -368,7 +368,7 @@
     if (raw.app !== APP_ID) throw new Error("Это не файл листа AlienRPG.");
     if (!Number.isInteger(raw.schemaVersion)) throw new Error("В файле отсутствует номер версии структуры данных.");
     if (raw.schemaVersion > SCHEMA_VERSION) {
-      throw new Error("Данные созданы более новой версией приложения и не могут быть открыты в AlienRPG v1.2.2.");
+      throw new Error("Данные созданы более новой версией приложения и не могут быть открыты в AlienRPG v1.3.0.");
     }
     if (raw.schemaVersion !== SCHEMA_VERSION) {
       throw new Error("Неподдерживаемая версия структуры данных.");
