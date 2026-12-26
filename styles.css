@@ -1030,10 +1030,6 @@ button {
   margin-top: 13px;
 }
 
-.panel > .vitals-grid + .field {
-  margin-top: 12px;
-}
-
 /* ===== Identity ===== */
 
 .identity-panel > .field {
@@ -1272,38 +1268,43 @@ button {
 }
 
 .oct {
+  --oct-frame: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGcgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmJyBzdHJva2Utd2lkdGg9JzUuNScgc3Ryb2tlLWxpbmVqb2luPSdtaXRlcicgc3Ryb2tlLWxpbmVjYXA9J2J1dHQnPjxwYXRoIGQ9J00zNC41IDRINDZMNjAgMThWMjkuNU02MCAzNC41VjQ2TDQ2IDYwSDM0LjVNMjkuNSA2MEgxOEw0IDQ2VjM0LjVNNCAyOS41VjE4TDE4IDRIMjkuNScvPjwvZz48L3N2Zz4=");
   position: relative;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
   width: 54px;
   height: 54px;
-  padding: 2px;
-  background: var(--line);
-  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
-  transition:
-    background-color 0.16s ease,
-    filter 0.16s ease;
+  padding: 0;
+  background: transparent;
+  transition: filter 0.16s ease;
   filter: drop-shadow(0 0 5px rgba(83, 211, 195, 0.15));
 }
 
 .oct::before {
   content: "";
   position: absolute;
-  inset: 2px;
+  inset: 0;
   z-index: 0;
-  background: linear-gradient(145deg, #113d38, #031413 70%);
-  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
+  /* The frame is split at the four cardinal points, like the approved
+     concept. The mask keeps the number inside and the panel visible. */
+  background: var(--group-color, var(--accent));
+  -webkit-mask: var(--oct-frame) center / contain no-repeat;
+  mask: var(--oct-frame) center / contain no-repeat;
+  transition: background-color 0.16s ease;
 }
 
 .oct:hover {
-  background: #59b7ae;
   filter: drop-shadow(0 0 8px rgba(97, 227, 211, 0.28));
 }
 
 .oct:focus-within {
-  background: var(--accent);
   filter: drop-shadow(0 0 12px rgba(105, 235, 219, 0.42));
+}
+
+.oct:hover::before,
+.oct:focus-within::before {
+  background: var(--bright);
 }
 
 .oct__input {
@@ -1326,20 +1327,6 @@ button {
   text-align: center;
   caret-color: var(--accent);
   text-shadow: 0 0 10px rgba(135, 241, 228, 0.32);
-}
-
-.oct--small {
-  width: 37px;
-  height: 37px;
-  padding: 1.5px;
-}
-
-.oct--small::before {
-  inset: 1.5px;
-}
-
-.oct--small .oct__input {
-  font-size: 15.5px;
 }
 
 .link-groups {
@@ -1417,7 +1404,6 @@ button {
   width: 42px;
   height: 42px;
   flex: 0 0 auto;
-  background: var(--group-color);
   filter: drop-shadow(0 0 6px var(--group-glow));
 }
 
@@ -1481,13 +1467,7 @@ button {
   width: 35px;
   height: 35px;
   flex: 0 0 auto;
-  padding: 1.5px;
-  background: var(--group-color);
   filter: drop-shadow(0 0 5px var(--group-glow));
-}
-
-.link-skill .oct::before {
-  inset: 1.5px;
 }
 
 .link-skill .oct__input {
@@ -1661,8 +1641,8 @@ button {
   position: relative;
   display: block;
   flex: 0 0 auto;
-  width: 27px;
-  height: 27px;
+  width: 29px;
+  height: 29px;
   margin-top: 1px;
   padding: 2px;
   background: #286d66;
@@ -1678,20 +1658,6 @@ button {
   inset: 2px;
   background: #061918;
   clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
-}
-
-.condition__mark::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #05221f;
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.15s ease;
 }
 
 .condition:hover .condition__mark {
@@ -1713,7 +1679,36 @@ button {
   background: linear-gradient(145deg, #b0f4ec, #36a89c);
 }
 
-.condition__input:checked + .condition__mark::after {
+.condition__icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #04231f;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: #04231f;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.72);
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(199, 255, 247, 0.26));
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.condition__icon--freezing {
+  stroke-width: 2.15;
+}
+
+.condition__input:checked + .condition__mark .condition__icon {
+  opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
 
@@ -1740,7 +1735,166 @@ button {
   line-height: 1.45;
 }
 
-/* ===== Vitals ===== */
+/* ===== Health, damage and armor ===== */
+
+.vital-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 146px) clamp(30px, 4vw, 42px) minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  margin: 0 0 17px;
+}
+
+.vital-hero__health,
+.vital-hero__damage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vital-hero__health {
+  align-items: center;
+}
+
+.vital-hero__label {
+  align-self: flex-start;
+  margin: 0 0 4px 2px;
+}
+
+.vital-hero__damage .vital-hero__label {
+  color: rgba(255, 162, 142, 0.82);
+}
+
+.heart-field {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 146px;
+  aspect-ratio: 120 / 108;
+}
+
+.heart-field::before {
+  content: "";
+  position: absolute;
+  inset: 15% 13% 11%;
+  z-index: 0;
+  border-radius: 48%;
+  background: radial-gradient(ellipse at 50% 48%, rgba(110, 219, 208, 0.19), rgba(110, 219, 208, 0.045) 55%, transparent 73%);
+  pointer-events: none;
+}
+
+.heart-field__outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7.5;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(90, 225, 207, 0.32));
+  transition:
+    stroke 0.16s ease,
+    filter 0.16s ease;
+}
+
+.heart-field:hover .heart-field__outline,
+.heart-field:focus-within .heart-field__outline {
+  stroke: var(--bright);
+  filter:
+    drop-shadow(0 0 9px rgba(126, 241, 226, 0.42))
+    drop-shadow(0 0 19px rgba(82, 219, 198, 0.2));
+}
+
+.heart-field__input {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 1px 0 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--bright);
+  font-family: var(--font-main);
+  font-size: 37px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  caret-color: var(--accent);
+  text-shadow: 0 0 13px rgba(135, 241, 228, 0.38);
+}
+
+.vital-hero__pulse {
+  align-self: center;
+  width: 100%;
+  height: 30px;
+  margin-top: 16px;
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 4px rgba(255, 162, 142, 0.26));
+}
+
+.damage-field {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 74px;
+  overflow: hidden;
+  border: 1px solid var(--danger-line);
+  border-left: 3px solid var(--danger);
+  background:
+    linear-gradient(145deg, rgba(101, 42, 34, 0.34), rgba(10, 25, 23, 0.52) 56%, rgba(7, 21, 20, 0.38));
+  clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
+  filter: drop-shadow(0 0 5px rgba(255, 162, 142, 0.08));
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    filter 0.16s ease;
+}
+
+.damage-field:hover,
+.damage-field:focus-within {
+  border-color: var(--danger);
+  filter: drop-shadow(0 0 8px rgba(255, 162, 142, 0.2));
+}
+
+.damage-field__input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: #ffe0d7;
+  font-family: var(--font-main);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  caret-color: var(--danger);
+  text-shadow: 0 0 12px rgba(255, 162, 142, 0.27);
+}
+
+.critical-injury-field {
+  margin-top: 12px;
+}
 
 .vitals-armor {
   display: grid;
@@ -1749,19 +1903,6 @@ button {
 }
 
 .vitals-armor .field {
-  min-width: 0;
-}
-
-.vitals-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-  margin-top: 11px;
-}
-
-.vitals-grid .field {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
 }
 
@@ -2577,10 +2718,6 @@ button {
     font-size: 10px;
   }
 
-  .vitals-grid {
-    gap: 7px;
-  }
-
   .vitals-armor {
     grid-template-columns: minmax(0, 1fr) 88px;
     gap: 7px;
@@ -2752,5 +2889,27 @@ html.lite-mode .portrait-cell.has-avatar .portrait-frame__crt {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .vital-hero {
+    grid-template-columns: 126px 28px minmax(0, 1fr);
+  }
+
+  .vital-hero__pulse {
+    height: 26px;
+  }
+
+  .heart-field__input {
+    font-size: 32px;
+  }
+
+  .damage-field {
+    height: 66px;
+  }
+
+  .damage-field__input {
+    font-size: 28px;
   }
 }

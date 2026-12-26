@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#020b0b">
-  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.3.3.">
-  <title>ALIEN — лист персонажа · AlienRPG v1.3.3</title>
-  <link rel="icon" href="icons/favicon.ico?v=1.3.3" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png?v=1.3.3">
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png?v=1.3.3">
-  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48x48.png?v=1.3.3">
-  <link rel="manifest" href="manifest.webmanifest?v=1.3.3">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.3.3">
+  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.4.0.">
+  <title>ALIEN — лист персонажа · AlienRPG v1.4.0</title>
+  <link rel="icon" href="icons/favicon.ico?v=1.4.0" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png?v=1.4.0">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png?v=1.4.0">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48x48.png?v=1.4.0">
+  <link rel="manifest" href="manifest.webmanifest?v=1.4.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.4.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -45,6 +45,30 @@
       <path d="M22 12a10 10 0 0 1-5 8.66L14 15.46a4 4 0 0 0 2-3.46Z"/>
       <path d="M7 20.66A10 10 0 0 1 2 12h6a4 4 0 0 0 2 3.46Z"/>
     </symbol>
+    <symbol id="icon-hunger" viewBox="0 0 24 24">
+      <circle cx="15.2" cy="12" r="7.5"/>
+      <circle cx="12.7" cy="10.1" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="17.7" cy="10.1" r="1" fill="currentColor" stroke="none"/>
+      <path d="M12.3 15.5q2.9-2.7 5.8 0"/>
+      <path d="M1.7 4.6v4.1M4.2 4.6v4.1M6.7 4.6v4.1M1.7 8.7h5c0 1.1-.6 1.9-1.7 1.9H3.4c-1.1 0-1.7-.8-1.7-1.9ZM4.2 10.6v8.8"/>
+    </symbol>
+    <symbol id="icon-exhaustion" viewBox="0 0 24 24">
+      <path d="M4 7.3h13a1 1 0 0 1 1 1v7.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.3a1 1 0 0 1 1-1Z"/>
+      <path d="M20.5 10.2v3.6"/>
+      <rect x="6.2" y="10" width="2.7" height="4" rx=".4" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icon-dehydration" viewBox="0 0 24 24">
+      <path d="M12 2.7C10.4 5.1 5.6 10.7 5.6 14.8a6.4 6.4 0 0 0 12.8 0C18.4 10.7 13.6 5.1 12 2.7Z"/>
+      <path d="M9.2 15.2c.2 1.2.9 2.1 2.1 2.6"/>
+    </symbol>
+    <symbol id="icon-freezing" viewBox="0 0 24 24">
+      <path d="M12 2v10M12 6.1 9.4 4.1M12 6.1l2.6-2"/>
+      <path d="M20.66 7 12 12M17.11 9.05l.43-3.25M17.11 9.05l3.03 1.25"/>
+      <path d="M20.66 17 12 12M17.11 14.95l3.03-1.25M17.11 14.95l.43 3.25"/>
+      <path d="M12 22V12M12 17.9l2.6 2M12 17.9l-2.6 2"/>
+      <path d="M3.34 17 12 12M6.89 14.95l-.43 3.25M6.89 14.95l-3.03-1.25"/>
+      <path d="M3.34 7 12 12M6.89 9.05l-3.03 1.25M6.89 9.05l-.43-3.25"/>
+    </symbol>
   </svg>
 
   <a class="skip-link" href="#sheet">Перейти к листу персонажа</a>
@@ -62,7 +86,7 @@
       </div>
 
       <div class="hero__meta hero__meta--right">
-        <span class="hero__eyebrow">ВЕРСИЯ 1.3.3</span>
+        <span class="hero__eyebrow">ВЕРСИЯ 1.4.0</span>
         <span>СОХРАНЕНИЕ В БРАУЗЕРЕ</span>
       </div>
     </header>
@@ -367,6 +391,28 @@
               <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Состояние»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
 
+            <div class="vital-hero" role="group" aria-label="Здоровье и урон">
+              <div class="vital-hero__health">
+                <label class="field__label vital-hero__label" for="health-max">Здоровье</label>
+                <div class="heart-field">
+                  <svg class="heart-field__outline" viewBox="0 0 120 108" aria-hidden="true" focusable="false">
+                    <path d="M52 22L41 11H23L10 25V59L54 100"/>
+                    <path d="M68 22L79 11H97L110 25V59L66 100"/>
+                  </svg>
+                  <input class="heart-field__input" id="health-max" type="text" inputmode="numeric" data-path="combat.healthMax" data-kind="int" autocomplete="off">
+                </div>
+              </div>
+              <svg class="vital-hero__pulse" viewBox="0 0 46 28" aria-hidden="true" focusable="false">
+                <path d="M0 14h8l4-10 5 20 4-10h25"/>
+              </svg>
+              <div class="vital-hero__damage">
+                <label class="field__label vital-hero__label" for="damage">Урон</label>
+                <div class="damage-field">
+                  <input class="damage-field__input" id="damage" type="text" inputmode="numeric" data-path="combat.damage" data-kind="int" autocomplete="off">
+                </div>
+              </div>
+            </div>
+
             <div class="tracker">
               <div class="tracker__head">
                 <h3 class="tracker__name" id="stress-title">Уровень стресса</h3>
@@ -387,11 +433,18 @@
                    aria-valuetext="0 из 10" title="Нажмите на деление, чтобы отметить уровень; повторное нажатие на последнее заполненное уменьшает его."></div>
             </div>
 
+            <div class="field critical-injury-field">
+              <label class="field__label" for="critical-injury">Критическая травма</label>
+              <textarea class="textarea" id="critical-injury" data-path="combat.criticalInjury" rows="2" placeholder="Описание травмы и её последствий" autocomplete="off"></textarea>
+            </div>
+
             <fieldset class="conditions">
               <legend class="sr-only">Состояния</legend>
               <label class="condition" for="condition-starving">
                 <input class="condition__input" type="checkbox" id="condition-starving" data-path="conditions.starving">
-                <span class="condition__mark" aria-hidden="true"></span>
+                <span class="condition__mark" aria-hidden="true">
+                  <svg class="condition__icon" focusable="false"><use href="#icon-hunger"></use></svg>
+                </span>
                 <span class="condition__copy">
                   <span class="condition__name">Голод</span>
                   <span class="condition__note">Нет лечения / нет снятия стресса</span>
@@ -399,7 +452,9 @@
               </label>
               <label class="condition" for="condition-exhausted">
                 <input class="condition__input" type="checkbox" id="condition-exhausted" data-path="conditions.exhausted">
-                <span class="condition__mark" aria-hidden="true"></span>
+                <span class="condition__mark" aria-hidden="true">
+                  <svg class="condition__icon" focusable="false"><use href="#icon-exhaustion"></use></svg>
+                </span>
                 <span class="condition__copy">
                   <span class="condition__name">Изнеможение</span>
                   <span class="condition__note">Нет снятия стресса</span>
@@ -407,7 +462,9 @@
               </label>
               <label class="condition" for="condition-dehydrated">
                 <input class="condition__input" type="checkbox" id="condition-dehydrated" data-path="conditions.dehydrated">
-                <span class="condition__mark" aria-hidden="true"></span>
+                <span class="condition__mark" aria-hidden="true">
+                  <svg class="condition__icon" focusable="false"><use href="#icon-dehydration"></use></svg>
+                </span>
                 <span class="condition__copy">
                   <span class="condition__name">Обезвоживание</span>
                   <span class="condition__note">Нет лечения / нет снятия стресса</span>
@@ -415,7 +472,9 @@
               </label>
               <label class="condition" for="condition-freezing">
                 <input class="condition__input" type="checkbox" id="condition-freezing" data-path="conditions.freezing">
-                <span class="condition__mark" aria-hidden="true"></span>
+                <span class="condition__mark" aria-hidden="true">
+                  <svg class="condition__icon condition__icon--freezing" focusable="false"><use href="#icon-freezing"></use></svg>
+                </span>
                 <span class="condition__copy">
                   <span class="condition__name">Переохлаждение</span>
                   <span class="condition__note">Нет лечения / нет снятия стресса</span>
@@ -426,8 +485,8 @@
 
           <section class="panel" data-panel-id="vitals" aria-labelledby="vitals-title">
             <div class="panel__head">
-              <h2 class="panel__title" id="vitals-title">Броня и здоровье</h2>
-              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Броня и здоровье»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
+              <h2 class="panel__title" id="vitals-title">Броня</h2>
+              <button class="panel-toggle" type="button" data-panel-toggle aria-expanded="true" aria-label="Свернуть блок «Броня»" title="Свернуть блок"><span class="panel-toggle__icon" aria-hidden="true"></span></button>
             </div>
 
             <div class="vitals-armor">
@@ -441,21 +500,6 @@
               </div>
             </div>
 
-            <div class="vitals-grid">
-              <div class="field">
-                <label class="field__label" for="health-max">Здоровье</label>
-                <input class="input" id="health-max" type="text" inputmode="numeric" data-path="combat.healthMax" data-kind="int" autocomplete="off">
-              </div>
-              <div class="field">
-                <label class="field__label" for="damage">Урон</label>
-                <input class="input" id="damage" type="text" inputmode="numeric" data-path="combat.damage" data-kind="int" autocomplete="off">
-              </div>
-            </div>
-
-            <div class="field">
-              <label class="field__label" for="critical-injury">Критическая травма</label>
-              <textarea class="textarea" id="critical-injury" data-path="combat.criticalInjury" rows="2" placeholder="Описание травмы и её последствий" autocomplete="off"></textarea>
-            </div>
           </section>
 
           <section class="panel" data-panel-id="resources" aria-labelledby="resources-title">
@@ -571,7 +615,7 @@
 
     <footer class="footer">
       <span>Данные листа сохраняются только в этом браузере</span>
-      <span>ALIEN RPG · лист персонажа · v1.3.3</span>
+      <span>ALIEN RPG · лист персонажа · v1.4.0</span>
     </footer>
   </div>
 
