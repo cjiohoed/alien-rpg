@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "alienrpg-shell-";
-const CACHE_VERSION = "1.4.0";
+const CACHE_VERSION = "1.4.1";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 // All paths are relative to the deployed application root. This keeps the

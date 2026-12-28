@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#020b0b">
-  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.4.0.">
-  <title>ALIEN — лист персонажа · AlienRPG v1.4.0</title>
-  <link rel="icon" href="icons/favicon.ico?v=1.4.0" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png?v=1.4.0">
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png?v=1.4.0">
-  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48x48.png?v=1.4.0">
-  <link rel="manifest" href="manifest.webmanifest?v=1.4.0">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.4.0">
+  <meta name="description" content="Интерактивный лист персонажа ALIEN RPG. Версия 1.4.1.">
+  <title>ALIEN — лист персонажа · AlienRPG v1.4.1</title>
+  <link rel="icon" href="icons/favicon.ico?v=1.4.1" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png?v=1.4.1">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png?v=1.4.1">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48x48.png?v=1.4.1">
+  <link rel="manifest" href="manifest.webmanifest?v=1.4.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.4.1">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -86,7 +86,7 @@
       </div>
 
       <div class="hero__meta hero__meta--right">
-        <span class="hero__eyebrow">ВЕРСИЯ 1.4.0</span>
+        <span class="hero__eyebrow">ВЕРСИЯ 1.4.1</span>
         <span>СОХРАНЕНИЕ В БРАУЗЕРЕ</span>
       </div>
     </header>
@@ -596,14 +596,12 @@
               </div>
               <span class="field__hint" id="cash-hint">Сумма в долларах</span>
             </div>
-            <div class="gear-summary__split">
-              <div class="field">
-                <label class="field__label" for="encumbrance-max">Нагрузка · максимум</label>
-                <input class="input" id="encumbrance-max" type="text" inputmode="decimal" data-path="encumbrance.maximum" data-kind="decimal" autocomplete="off">
-              </div>
-              <div class="field">
-                <label class="field__label" for="encumbrance-current">Нагрузка · текущая</label>
-                <input class="input" id="encumbrance-current" type="text" inputmode="decimal" data-path="encumbrance.current" data-kind="decimal" autocomplete="off">
+            <div class="field encumbrance-field">
+              <span class="field__label" id="encumbrance-label">Нагрузка</span>
+              <div class="encumbrance-pair" role="group" aria-labelledby="encumbrance-label">
+                <input class="input" id="encumbrance-current" type="text" inputmode="decimal" data-path="encumbrance.current" data-kind="decimal" autocomplete="off" aria-label="Нагрузка: текущая" title="Текущая нагрузка">
+                <span class="encumbrance-pair__slash" aria-hidden="true">/</span>
+                <input class="input" id="encumbrance-max" type="text" inputmode="decimal" data-path="encumbrance.maximum" data-kind="decimal" autocomplete="off" aria-label="Нагрузка: максимум" title="Максимальная нагрузка">
               </div>
             </div>
             <p class="form-note">Вес и нагрузка вводятся вручную и не пересчитываются.</p>
@@ -615,7 +613,7 @@
 
     <footer class="footer">
       <span>Данные листа сохраняются только в этом браузере</span>
-      <span>ALIEN RPG · лист персонажа · v1.4.0</span>
+      <span>ALIEN RPG · лист персонажа · v1.4.1</span>
     </footer>
   </div>
 

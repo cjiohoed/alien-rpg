@@ -2175,10 +2175,38 @@ button {
   background: rgba(5, 24, 23, 0.35);
 }
 
-.gear-summary__split {
+.encumbrance-field {
+  min-width: 0;
+}
+
+.encumbrance-pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.encumbrance-pair__slash {
+  color: var(--accent);
+  font-family: var(--font-main);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 0 9px rgba(114, 234, 219, 0.24);
+  user-select: none;
+  pointer-events: none;
+}
+
+.encumbrance-pair .input {
+  min-width: 0;
+  height: 38px;
+  padding-right: 6px;
+  padding-left: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .form-note {
@@ -2485,7 +2513,7 @@ button {
     align-items: start;
   }
 
-  .gear-summary__split {
+  .encumbrance-field {
     grid-column: 1 / -1;
   }
 
